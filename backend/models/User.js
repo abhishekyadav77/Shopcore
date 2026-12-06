@@ -25,7 +25,7 @@ const userSchema = new mongoose.Schema(
       enum: ["customer", "admin"],
       default: "customer",
     },
-    avatar: { type: String, default: "" }, // Cloudinary URL, set in Phase 5
+    avatar: { type: String, default: "" },
     addresses: [addressSchema],
     emailVerified: { type: Boolean, default: false },
     emailVerificationToken: { type: String, select: false },

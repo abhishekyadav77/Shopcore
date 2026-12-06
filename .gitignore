@@ -36,8 +36,9 @@ logs/
 Thumbs.db
 Desktop.ini
 
-# Local tooling and editor configuration
-.codex/
-.idea/
+# Local hidden directories and editor settings
+.*/
+!.github/
+!.vscode/
 .vscode/*
 !.vscode/extensions.json

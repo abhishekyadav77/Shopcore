@@ -5,8 +5,6 @@ const api = axios.create({
   withCredentials: true, // sends the httpOnly JWT cookie set by the backend
 });
 
-// Centralized response handling — later phases will add a 401 interceptor here
-// to redirect to /login when the session expires.
 api.interceptors.response.use(
   (response) => response,
   (error) => {

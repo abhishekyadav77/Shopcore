@@ -16,7 +16,6 @@ function getTransporter() {
 
 async function sendEmail({ to, subject, html }) {
   if (!process.env.SMTP_HOST) {
-    // Lets you develop register/login/reset flows before Phase 16 wires up real SMTP.
     console.warn(`[email skipped — SMTP not configured] To: ${to} | Subject: ${subject}`);
     return;
   }

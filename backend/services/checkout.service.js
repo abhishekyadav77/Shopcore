@@ -4,24 +4,12 @@ const Coupon = require("../models/Coupon");
 const ApiError = require("../utils/ApiError");
 const cartService = require("./cart.service");
 
-// Flat rules for now — the kind of thing that would eventually move to an
-// admin-configurable settings document, but hardcoding it here keeps that
-// migration simple later (one place to replace, not scattered constants).
 const FREE_SHIPPING_THRESHOLD = 999;
 const FLAT_SHIPPING_FEE = 49;
 const TAX_RATE = 0.18; // 18% GST, flat
 
-// Looks up and validates a coupon against the given subtotal, using the
-// Coupon model's own isValidForOrder()/calculateDiscount() (Phase 2) so
-// there's exactly one rulebook for what makes a coupon valid.
-//
-// Deliberately does NOT throw on an invalid/missing code — an invalid coupon
-// shouldn't break the whole quote. It returns a couponError string instead,
-// so the rest of the order summary (minus any discount) still renders.
-//
-// usedCount is NOT incremented here — this quote is a non-binding preview,
-// recalculated fresh every time. Usage is only ever counted at actual order
-// creation (Phase 13), the one place a coupon is really "spent".
+// Return coupon errors with the quote so checkout can still show the total.
+// Coupon usage is recorded when an order is created.
 async function resolveCoupon(couponCode, subtotal, session) {
   if (!couponCode) return { discount: 0, appliedCode: null, couponError: null };
 
@@ -34,9 +22,7 @@ async function resolveCoupon(couponCode, subtotal, session) {
   return { discount: coupon.calculateDiscount(subtotal), appliedCode: coupon.code, couponError: null };
 }
 
-// This quote is NOT a binding price lock — it's recalculated from scratch
-// again at actual payment time (Phase 12), using the same live cart/stock
-// rules. Nothing computed here is ever trusted as-is from a later request.
+// Payment and order placement recalculate the quote from the current cart.
 async function getQuote(userId, { addressId, couponCode } = {}, session = null) {
   const cart = await cartService.getCart(userId, session);
   if (cart.items.length === 0) throw new ApiError(400, "Your cart is empty");

@@ -11,8 +11,7 @@ const SORT_OPTIONS = {
   "price-asc": { price: 1 },
   "price-desc": { price: -1 },
   rating: { ratingAvg: -1 },
-  // No order data until Phase 13 — reviewCount is the closest honest proxy for
-  // "popular" we actually have right now.
+  // Use review count for the storefront popularity sort.
   popularity: { reviewCount: -1 },
 };
 
@@ -94,8 +93,7 @@ async function getProductFacets(query) {
   return { brands: brands.filter(Boolean).sort(), priceRange: { min, max } };
 }
 
-// Lightweight name/slug matches for a search-as-you-type dropdown — not the
-// full listing query, so it stays fast even before Phase 20's real analytics.
+// Return a short list of text matches for the search dropdown.
 async function getSearchSuggestions(searchText, limit = 6) {
   if (!searchText || !searchText.trim()) return [];
 

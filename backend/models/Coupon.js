@@ -15,8 +15,7 @@ const couponSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Centralizes every rule so Phase 11's checkout service calls one method
-// instead of re-implementing expiry/limit/minimum checks inline.
+// Checkout uses the same eligibility rules for quotes and orders.
 couponSchema.methods.isValidForOrder = function isValidForOrder(orderTotal) {
   if (!this.isActive) return { valid: false, reason: "Coupon is not active" };
   if (this.expiresAt < new Date()) return { valid: false, reason: "Coupon has expired" };

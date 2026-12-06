@@ -138,14 +138,14 @@ productSchema.pre("validate", function generateSlug() {
   }
 });
 
-// Search (Phase 7): text index across the fields customers actually search by
+// Product search matches the name, description, and brand.
 productSchema.index({
   name: "text",
   description: "text",
   brand: "text",
 });
 
-// Filtering (Phase 7): category + active-status is the most common storefront query
+// The storefront filters products by category and active status.
 productSchema.index({
   category: 1,
   isActive: 1,

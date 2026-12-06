@@ -3,9 +3,7 @@
 
 # 🛒 ShopCore
 
-### Modern Commerce. Seamless Experience. Powerful Architecture.
-
-A full-stack e-commerce platform built with the MERN stack, designed to deliver a seamless shopping experience and efficient store management.
+A MERN e-commerce project with a storefront and an admin dashboard.
 
 ![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
 ![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
@@ -30,21 +28,9 @@ A full-stack e-commerce platform built with the MERN stack, designed to deliver 
 
 ## 📖 Overview
 
-**ShopCore** is a full-stack e-commerce application designed to bring essential online shopping and store management functionalities into a single platform.
+The storefront includes a searchable product catalog, cart, wishlist, checkout, and order tracking. The admin dashboard handles products, stock, coupons, orders, customers, and reviews.
 
-Built using the **MERN stack**, ShopCore combines a responsive frontend, modular RESTful backend, database-driven inventory management, authentication, cloud-based media storage, and integrated payment processing.
-
-The project demonstrates practical full-stack development concepts, including API design, database modeling, state management, authentication, authorization, and third-party service integration.
-
-### 🎯 Project Objectives
-
-- Deliver a smooth and responsive online shopping experience.
-- Build a modular and maintainable backend architecture.
-- Implement authentication and role-based authorization.
-- Manage products, inventory, customers, and orders efficiently.
-- Integrate cloud-based image storage and online payments.
-- Apply industry-standard software development practices.
-
+The React frontend calls an Express API backed by MongoDB. ShopCore uses Cloudinary for catalog images, Razorpay for online payments, and SMTP for account emails.
 ---
 
 ## ✨ Key Features
@@ -492,25 +478,5 @@ git push origin feature/your-feature
 **Full-Stack Development Enthusiast | MERN Stack | Software Development**
 
 Passionate about building practical, scalable, and user-focused web applications while continuously improving software engineering skills.
-
-</div>
-
----
-
-<div align="center">
-
-### ⭐ Support the Project
-
-If you find ShopCore interesting or useful, consider giving this repository a star.
-
-Your feedback and suggestions are always appreciated.
-
----
-
-**ShopCore — Built with passion, powered by technology.**
-
-Developed by **Abhishek Kumar Yadav**
-
-`React` · `Node.js` · `Express.js` · `MongoDB`
 
 </div>

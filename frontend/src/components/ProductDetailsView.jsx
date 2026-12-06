@@ -65,7 +65,6 @@ export default function ProductDetailsView({ product }) {
     }
   };
 
-  // Display-only: the server recalculates every price again at checkout (Phase 10).
   const base = effectivePrice(product);
   const shownPrice = base + (variant?.priceModifier || 0);
   const shownOriginal = product.discountPrice != null ? product.price + (variant?.priceModifier || 0) : shownPrice;

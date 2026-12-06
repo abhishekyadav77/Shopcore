@@ -1,5 +1,3 @@
-// Read-only star rating. Reviews are written in Phase 15; until then most
-// products show "No reviews yet".
 export default function RatingStars({ rating = 0, count = 0 }) {
   if (count === 0) return <span className="text-sm text-gray-600">No reviews yet</span>;
 

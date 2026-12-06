@@ -14,7 +14,6 @@ const ORDER_STATUSES = [
   "Refunded",
 ];
 
-// Orders that can still be cancelled by the customer (Phase 20 enforces this on the API too)
 const CANCELLABLE_STATUSES = ["Pending", "Confirmed", "Processing"];
 
 const orderItemSchema = new mongoose.Schema(

@@ -7,7 +7,7 @@ const reviewSchema = new mongoose.Schema(
     rating: { type: Number, required: true, min: 1, max: 5 },
     comment: { type: String, trim: true },
     images: [{ type: String }],
-    verifiedPurchase: { type: Boolean, default: false }, // set true only if an order lookup confirms purchase (Phase 15)
+    verifiedPurchase: { type: Boolean, default: false }, // Set after checking for a delivered order.
     isVisible: { type: Boolean, default: true },
   },
   { timestamps: true }
