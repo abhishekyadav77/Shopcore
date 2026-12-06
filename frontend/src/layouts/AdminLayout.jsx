@@ -1,0 +1,57 @@
+import { useState } from "react";
+import { useDispatch } from "react-redux";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { logout } from "../store/authSlice";
+
+const sections = [
+  ["products", "Products"],
+  ["categories", "Categories"],
+  ["coupons", "Coupons"],
+  ["orders", "Orders"],
+  ["reviews", "Reviews"],
+  ["customers", "Customers"],
+  ["change-password", "Change password"],
+];
+
+export default function AdminLayout() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [signOut, setSignOut] = useState({ pending: false, error: "" });
+
+  async function handleLogout() {
+    setSignOut({ pending: true, error: "" });
+    try {
+      await dispatch(logout()).unwrap();
+      navigate("/login", { replace: true });
+    } catch (err) {
+      setSignOut({ pending: false, error: err.message || "Could not log out. Please try again." });
+    }
+  }
+
+  return (
+    <div className="admin-shell">
+      <a href="#admin-content" className="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:top-2 focus:left-2 button">
+        Skip to content
+      </a>
+      <aside className="admin-sidebar">
+        <div className="mb-3 font-bold">ShopCore Admin</div>
+        <nav className="admin-nav" aria-label="Admin">
+          <Link to="/" className="nav-link">Storefront home</Link>
+          <NavLink to="/admin" end className="nav-link">Dashboard</NavLink>
+          {sections.map(([path, label]) => (
+            <NavLink key={path} to={`/admin/${path}`} className="nav-link">{label}</NavLink>
+          ))}
+          <div className="admin-actions">
+            <button type="button" onClick={handleLogout} disabled={signOut.pending} className="nav-link disabled:opacity-50">
+              {signOut.pending ? "Logging out…" : "Log out"}
+            </button>
+          </div>
+        </nav>
+        {signOut.error && <p role="alert" className="mt-2 text-sm text-red-700">{signOut.error}</p>}
+      </aside>
+      <main id="admin-content" tabIndex={-1} className="admin-content">
+        <Outlet />
+      </main>
+    </div>
+  );
+}

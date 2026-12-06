@@ -1,0 +1,43 @@
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+.npmrc
+.aws/
+credentials.txt
+credentials.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Dependencies and generated output
+node_modules/
+dist/
+dist-ssr/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Local uploads and MongoDB dumps
+/backend/uploads/*
+!/backend/uploads/.gitkeep
+/mongo-data/
+dump/
+*.bson
+*.wt
+mongod.lock
+
+# Logs and local files
+logs/
+*.log
+*.local
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local tooling and editor configuration
+.codex/
+.idea/
+.vscode/*
+!.vscode/extensions.json
