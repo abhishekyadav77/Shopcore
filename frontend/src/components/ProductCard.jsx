@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import PriceTag from "./PriceTag";
 import RatingStars from "./RatingStars";
-import { optimizeImage } from "../utils/image";
+import ProductPhoto from "./ProductPhoto";
 import { discountPercent, isOutOfStock } from "../utils/format";
 import WishlistButton from "./WishlistButton";
 
@@ -14,13 +14,9 @@ export default function ProductCard({ product }) {
     <article className="product-card surface">
       <Link to={`/products/${product.slug}`} className="product-card-link">
         <div className="product-image">
-          {image ? (
-            <img src={optimizeImage(image, 500)} alt="" loading="lazy" />
-          ) : (
-            <span className="text-sm text-gray-500">No image</span>
-          )}
+          <ProductPhoto src={image} width={500} lazy />
           {off > 0 && (
-            <span className="absolute top-2 left-2 bg-green-700 text-white text-xs font-medium px-2 py-1 rounded">
+            <span className="sale-label absolute top-2 left-2 text-xs font-semibold px-2 py-1 rounded-full">
               {off}% off
             </span>
           )}
@@ -31,9 +27,9 @@ export default function ProductCard({ product }) {
           )}
         </div>
 
-        <div className="p-3 flex flex-1 flex-col gap-1">
+        <div className="product-card-body">
           {product.brand && <span className="text-xs text-gray-600">{product.brand}</span>}
-          <h3 className="text-sm font-semibold text-gray-900 line-clamp-2 break-words">{product.name}</h3>
+          <h3 className="product-card-title text-sm font-semibold text-gray-900 line-clamp-2 break-words">{product.name}</h3>
           <RatingStars rating={product.ratingAvg} count={product.reviewCount} />
           <div className="mt-auto pt-1">
             <PriceTag price={product.price} discountPrice={product.discountPrice} />

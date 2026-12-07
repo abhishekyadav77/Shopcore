@@ -1,25 +1,87 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import api from "../services/api";
 import useApi from "../hooks/useApi";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import ErrorState from "../components/ErrorState";
-import { formatPrice } from "../utils/format";
+import { formatPrice, isOutOfStock } from "../utils/format";
+import ProductPhoto from "../components/ProductPhoto";
 
 const progression = ["Confirmed", "Processing", "Packed", "Shipped", "Out for Delivery", "Delivered"];
+
+function DashboardPanel({ title, to, action, resource, empty, children }) {
+  return (
+    <section className="surface panel dashboard-panel">
+      <header className="dashboard-panel-header">
+        <h2 className="section-title">{title}</h2>
+        <Link to={to} className="text-link text-sm">{action}</Link>
+      </header>
+      {resource.loading && <p role="status" className="text-sm text-gray-600">Loading…</p>}
+      {resource.error && <ErrorState message={resource.error} onRetry={resource.reload} />}
+      {resource.data?.length === 0 && <p className="dashboard-empty">{empty}</p>}
+      {Boolean(resource.data?.length) && <ul className="dashboard-list">{children}</ul>}
+    </section>
+  );
+}
 
 export function Dashboard() {
   useDocumentTitle("Admin dashboard");
   const { data, error, loading, reload } = useApi(() => api.get("/admin/dashboard").then((res) => res.data.data));
+  const recentOrders = useApi(() => api.get("/admin/orders", { params: { limit: 4 } }).then((res) => res.data.data));
+  const recentProducts = useApi(() => api.get("/products/admin/list", { params: { limit: 4 } }).then((res) => res.data.data));
   if (loading) return <p role="status">Loading dashboard…</p>;
   if (error) return <ErrorState message={error} onRetry={reload} />;
+  const metrics = [
+    { label: "Products", value: data.products, path: "/admin/products" },
+    { label: "Customers", value: data.customers, path: "/admin/customers" },
+    { label: "Orders", value: data.orders, path: "/admin/orders" },
+    { label: "Revenue", value: formatPrice(data.revenue) },
+  ];
+
   return (
     <section className="admin-page">
       <h1 className="page-title mb-5">Dashboard</h1>
       <dl className="metric-grid">
-        {Object.entries({ Products: data.products, Customers: data.customers, Orders: data.orders, Revenue: formatPrice(data.revenue) }).map(([label, value]) => (
-          <div key={label} className="surface panel"><dt>{label}</dt><dd>{value}</dd></div>
+        {metrics.map(({ label, value, path }) => (
+          <div key={label} className="surface panel metric-card">
+            <dt>{path ? <Link to={path} className="metric-link">{label} <span aria-hidden="true">→</span></Link> : label}</dt>
+            <dd>{value}</dd>
+          </div>
         ))}
       </dl>
+      <div className="dashboard-panels">
+        <DashboardPanel title="Recent orders" to="/admin/orders" action="View orders" resource={recentOrders} empty="Orders will appear here when customers check out.">
+          {recentOrders.data?.map((order) => (
+            <li key={order._id}>
+              <div>
+                <p className="font-semibold">Order {order._id.slice(-6).toUpperCase()}</p>
+                <p className="text-sm text-gray-600">{order.user?.name || "Customer"}</p>
+              </div>
+              <div className="dashboard-order-total">
+                <span className="font-semibold">{formatPrice(order.total)}</span>
+                <span className="dashboard-status">{order.status}</span>
+              </div>
+            </li>
+          ))}
+        </DashboardPanel>
+        <DashboardPanel title="Latest products" to="/admin/products" action="Manage products" resource={recentProducts} empty="Add products to start building your catalog.">
+          {recentProducts.data?.map((product) => (
+            <li key={product._id}>
+              <div className="dashboard-product">
+                <ProductPhoto src={product.images?.[0]?.url} width={96} compact className="size-12 shrink-0 rounded-md object-contain" />
+                <div>
+                  <p className="font-semibold line-clamp-2">{product.name}</p>
+                  <p className="text-sm text-gray-600">{product.sku}</p>
+                </div>
+              </div>
+              <span className="dashboard-status">
+                {!product.isActive ? "Inactive" : isOutOfStock(product) ? "Out of stock" : "In stock"}
+              </span>
+            </li>
+          ))}
+        </DashboardPanel>
+      </div>
+
     </section>
   );
 }

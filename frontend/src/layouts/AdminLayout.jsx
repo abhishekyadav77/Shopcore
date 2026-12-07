@@ -34,7 +34,7 @@ export default function AdminLayout() {
         Skip to content
       </a>
       <aside className="admin-sidebar">
-        <div className="mb-3 font-bold">ShopCore Admin</div>
+        <div className="site-brand admin-brand"><span className="brand-mark" aria-hidden="true" />ShopCore <small>Admin</small></div>
         <nav className="admin-nav" aria-label="Admin">
           <Link to="/" className="nav-link">Storefront home</Link>
           <NavLink to="/admin" end className="nav-link">Dashboard</NavLink>

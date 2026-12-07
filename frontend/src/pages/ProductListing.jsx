@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import useApi from "../hooks/useApi";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import { productService } from "../services/productService";
@@ -65,12 +65,8 @@ export default function ProductListing({ categorySlug }) {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="page-title">{title || "Products"}</h1>
-        {meta && !products.loading && (
-          <p className="text-sm text-gray-600 mt-2">
-            {meta.total} {meta.total === 1 ? "product" : "products"}
-          </p>
-        )}
+        {categorySlug && <Link to="/products" className="text-link mb-2 inline-block text-sm">All products</Link>}
+        <h1 className="page-title break-words">{title || "Products"}</h1>
       </div>
 
       <CategoryChips categories={categories.data?.data} />
@@ -84,7 +80,10 @@ export default function ProductListing({ categorySlug }) {
         />
 
         <div className="flex flex-col gap-4 min-w-0">
-          <div className="flex justify-end">
+          <div className="surface catalog-toolbar">
+            <span className="text-sm text-gray-700">
+              {meta && !products.loading ? meta.total + (meta.total === 1 ? " product" : " products") : "Products"}
+            </span>
             <SortDropdown value={filters.sort} onChange={(sort) => patchParams({ sort })} />
           </div>
 

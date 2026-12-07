@@ -5,8 +5,6 @@ import MainLayout from "./layouts/MainLayout";
 import AdminLayout from "./layouts/AdminLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
-import Products from "./pages/Products";
-import CategoryPage from "./pages/CategoryPage";
 import Cart from "./pages/Cart";
 import Account from "./pages/Account";
 import Wishlist from "./pages/Wishlist";
@@ -19,6 +17,8 @@ const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
 const Orders = lazy(() => import("./pages/Orders"));
 const Checkout = lazy(() => import("./pages/Checkout"));
+const Products = lazy(() => import("./pages/Products"));
+const CategoryPage = lazy(() => import("./pages/CategoryPage"));
 const ProductDetails = lazy(() => import("./pages/ProductDetails"));
 const Dashboard = lazy(() => import("./admin/AdminRecords").then((module) => ({ default: module.Dashboard })));
 const AdminRecords = lazy(() => import("./admin/AdminRecords").then((module) => ({ default: module.AdminRecords })));
@@ -62,9 +62,9 @@ function App() {
         <Route path="/forgot-password" element={<Account key="forgot" mode="forgot" />} />
         <Route path="/reset-password/:token" element={<Account key="reset" mode="reset" />} />
         <Route path="/verify-email/:token" element={<Account key="verify" mode="verify" />} />
-        <Route path="/products" element={<Products />} />
+        <Route path="/products" element={<Suspense fallback={<p role="status">Loading products…</p>}><Products /></Suspense>} />
         <Route path="/products/:slug" element={<Suspense fallback={<p role="status">Loading product…</p>}><ProductDetails /></Suspense>} />
-        <Route path="/category/:slug" element={<CategoryPage />} />
+        <Route path="/category/:slug" element={<Suspense fallback={<p role="status">Loading category…</p>}><CategoryPage /></Suspense>} />
 
         <Route element={<ProtectedRoute />}>
           <Route path="/account" element={<Account key="account" mode="account" />} />

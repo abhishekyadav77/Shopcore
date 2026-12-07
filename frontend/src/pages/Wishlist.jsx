@@ -6,7 +6,7 @@ import useDocumentTitle from "../hooks/useDocumentTitle";
 import EmptyState from "../components/EmptyState";
 import ErrorState from "../components/ErrorState";
 import PriceTag from "../components/PriceTag";
-import { optimizeImage } from "../utils/image";
+import ProductPhoto from "../components/ProductPhoto";
 import { isOutOfStock } from "../utils/format";
 
 function WishlistSkeleton() {
@@ -46,11 +46,7 @@ function WishlistCard({ item }) {
   return (
     <div className="surface flex flex-col">
       <Link to={`/products/${item.slug}`} className="product-image">
-        {image ? (
-          <img src={optimizeImage(image, 500)} alt={item.name} loading="lazy" />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-gray-600 text-sm">No image</div>
-        )}
+        <ProductPhoto src={image} width={500} alt={item.name} lazy />
         {!item.isActive && (
           <span className="absolute top-2 left-2 bg-gray-900 text-white text-xs font-medium px-2 py-1 rounded">
             No longer available

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { updateCartItem, removeCartItem } from "../store/cartSlice";
 import { formatPrice } from "../utils/format";
-import { optimizeImage } from "../utils/image";
+import ProductPhoto from "./ProductPhoto";
 import QuantityStepper from "./QuantityStepper";
 
 export default function CartLineItem({ item, isPending }) {
@@ -25,11 +25,7 @@ export default function CartLineItem({ item, isPending }) {
   return (
     <div className={`grid grid-cols-[auto_minmax(0,1fr)] gap-3 py-4 first:pt-0 last:pb-0 sm:grid-cols-[auto_minmax(0,1fr)_auto] ${!item.isAvailable ? "bg-gray-50" : ""}`}>
       <Link to={`/products/${item.product.slug}`} className="shrink-0">
-        {image ? (
-          <img src={optimizeImage(image, 200)} alt={item.product.name} className="size-14 sm:size-20 object-cover rounded-md bg-gray-100" />
-        ) : (
-          <div className="size-14 sm:size-20 rounded-md bg-gray-100" />
-        )}
+        <ProductPhoto src={image} width={200} alt={item.product.name} compact className="size-14 sm:size-20 object-cover rounded-md bg-gray-100" />
       </Link>
 
       <div className="flex-1 min-w-0 flex flex-col gap-1">

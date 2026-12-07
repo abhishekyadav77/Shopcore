@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useMatch, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../store/authSlice";
@@ -10,8 +10,25 @@ export default function MainLayout() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const inCategory = Boolean(useMatch("/category/:slug"));
+  const inAccount = useMatch("/account");
+  const inOrders = useMatch("/orders/*");
   const { user } = useSelector((state) => state.auth);
   const [signOut, setSignOut] = useState({ pending: false, error: "" });
+  const accountMenu = useRef(null);
+
+  function closeMenu() {
+    if (accountMenu.current) accountMenu.current.open = false;
+  }
+
+  useEffect(() => {
+    function dismissOutside(event) {
+      const menu = accountMenu.current;
+      if (menu?.open && !menu.contains(event.target)) menu.open = false;
+    }
+
+    document.addEventListener("pointerdown", dismissOutside);
+    return () => document.removeEventListener("pointerdown", dismissOutside);
+  }, []);
 
   async function handleLogout() {
     setSignOut({ pending: true, error: "" });
@@ -30,28 +47,38 @@ export default function MainLayout() {
         Skip to content
       </a>
       <header className="site-header">
-        <div className="page-width">
-          <div className="site-header-top">
-            <Link to="/" className="site-brand">ShopCore</Link>
-            <SearchBar className="site-search" />
-          </div>
-          <nav className="site-nav" aria-label="Storefront">
+        <div className="site-header-inner page-width">
+          <Link to="/" className="site-brand"><span className="brand-mark" aria-hidden="true" />ShopCore</Link>
+          <nav className="site-nav site-primary-nav" aria-label="Storefront">
             <NavLink to="/" end className="nav-link">Home</NavLink>
             <NavLink to="/products" data-section-active={inCategory || undefined} className="nav-link">Products</NavLink>
+          </nav>
+          <SearchBar className="site-search" />
+          <nav className="site-nav site-actions" aria-label="Shopping and account">
             <WishlistIcon />
             <CartIcon />
             {user ? (
-              <>
-                <NavLink to="/orders" className="nav-link">Orders</NavLink>
-                <NavLink to="/account" className="nav-link">Account</NavLink>
-                {user.role === "admin" && <NavLink to="/admin" className="nav-link">Admin</NavLink>}
-                <button type="button" onClick={handleLogout} disabled={signOut.pending} className="nav-link disabled:opacity-50">
-                  {signOut.pending ? "Logging out…" : "Log out"}
-                </button>
-              </>
-            ) : <NavLink to="/login" className="nav-link">Log in</NavLink>}
+              <details ref={accountMenu} className="account-menu" onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  closeMenu();
+                  event.currentTarget.querySelector("summary")?.focus();
+                }
+              }}>
+                <summary className="nav-link account-trigger" data-section-active={Boolean(inAccount || inOrders) || undefined}>
+                  Account <span aria-hidden="true">⌄</span>
+                </summary>
+                <div className="account-links surface">
+                  <NavLink to="/account" className="nav-link" onClick={closeMenu}>Your account</NavLink>
+                  <NavLink to="/orders" className="nav-link" onClick={closeMenu}>Your orders</NavLink>
+                  {user.role === "admin" && <NavLink to="/admin" className="nav-link" onClick={closeMenu}>Admin dashboard</NavLink>}
+                  <button type="button" onClick={handleLogout} disabled={signOut.pending} className="nav-link disabled:opacity-50">
+                    {signOut.pending ? "Logging out…" : "Log out"}
+                  </button>
+                  {signOut.error && <p role="alert" className="p-2 text-sm text-red-700">{signOut.error}</p>}
+                </div>
+              </details>
+            ) : <NavLink to="/login" className="nav-link login-link">Log in</NavLink>}
           </nav>
-          {signOut.error && <p role="alert" className="mb-3 text-sm text-red-700">{signOut.error}</p>}
         </div>
       </header>
 
@@ -59,7 +86,13 @@ export default function MainLayout() {
         <Outlet />
       </main>
 
-      <footer className="site-footer">© {new Date().getFullYear()} ShopCore</footer>
+      <footer className="site-footer">
+        <div className="page-width site-footer-inner">
+          <Link to="/" className="site-brand">ShopCore</Link>
+          <Link to="/products" className="text-link">Browse products</Link>
+          <small>© {new Date().getFullYear()} ShopCore</small>
+        </div>
+      </footer>
     </div>
   );
 }

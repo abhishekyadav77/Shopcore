@@ -33,6 +33,16 @@ The storefront includes a searchable product catalog, cart, wishlist, checkout, 
 The React frontend calls an Express API backed by MongoDB. ShopCore uses Cloudinary for catalog images, Razorpay for online payments, and SMTP for account emails.
 ---
 
+## Preview
+
+**Storefront**
+
+![ShopCore storefront with featured photography and category links](docs/screenshots/storefront.webp)
+
+**Admin dashboard (sample data)**
+
+![ShopCore admin dashboard showing totals, recent orders, and the latest products](docs/screenshots/admin-dashboard.webp)
+
 ## ✨ Key Features
 
 ### 🛍️ Customer Experience
@@ -466,6 +476,21 @@ git checkout -b feature/your-feature
 git commit -m "feat: add new functionality"
 git push origin feature/your-feature
 ```
+
+---
+
+## Photo credits
+
+The built-in storefront photographs are available under the [Unsplash License](https://unsplash.com/license).
+
+- [Annie Spratt](https://unsplash.com/photos/a-desk-with-a-lamp-books-and-papers-on-it-1Tp_uIGDiDk) for the storefront hero.
+- [Katya Azimova](https://unsplash.com/photos/stack-of-folded-cozy-sweaters-in-neutral-colors-05O5v_aBkO0) for fashion.
+- [Aaron Burden](https://unsplash.com/photos/an-open-book-rests-on-a-wooden-surface-ww4zVgcOdJY) for books.
+- [David Kristianto](https://unsplash.com/photos/floor-lamp-and-tan-leather-armchair-Um_dxFm30Ro) for furniture.
+- [Shawn Rain](https://unsplash.com/photos/a-cell-phone-on-a-table-gl5ZWaEWC3I) for mobile.
+- [Creatopy](https://unsplash.com/photos/a-pair-of-white-headphones-sitting-on-top-of-a-table-eI4dUz-AjuA) for electronics.
+
+The Fraunces display font includes its [SIL Open Font License](frontend/public/fonts/OFL-Fraunces.txt).
 
 ---
 
