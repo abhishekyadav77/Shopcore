@@ -7,20 +7,14 @@ import EmptyState from "../components/EmptyState";
 import ErrorState from "../components/ErrorState";
 import PriceTag from "../components/PriceTag";
 import ProductPhoto from "../components/ProductPhoto";
+import ProductCardSkeleton from "../components/ProductCardSkeleton";
 import { isOutOfStock } from "../utils/format";
 
 function WishlistSkeleton() {
   return (
-    <div className="catalog-grid motion-safe:animate-pulse" aria-hidden="true">
-      {[1, 2, 3, 4].map((i) => (
-        <div key={i} className="surface overflow-hidden">
-          <div className="aspect-square bg-gray-200" />
-          <div className="p-3 flex flex-col gap-2">
-            <div className="h-4 w-4/5 bg-gray-200 rounded" />
-            <div className="h-4 w-1/2 bg-gray-200 rounded" />
-          </div>
-        </div>
-      ))}
+    <div className="catalog-grid" role="status">
+      <span className="sr-only">Loading wishlist…</span>
+      {[1, 2, 3, 4].map((item) => <ProductCardSkeleton key={item} />)}
     </div>
   );
 }
@@ -48,7 +42,7 @@ function WishlistCard({ item }) {
       <Link to={`/products/${item.slug}`} className="product-image">
         <ProductPhoto src={image} width={500} alt={item.name} lazy />
         {!item.isActive && (
-          <span className="absolute top-2 left-2 bg-gray-900 text-white text-xs font-medium px-2 py-1 rounded">
+          <span className="absolute top-2 left-2 stock-badge text-xs font-medium px-2 py-1 rounded">
             No longer available
           </span>
         )}

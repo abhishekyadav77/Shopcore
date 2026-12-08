@@ -41,8 +41,9 @@ export default function Home() {
           <h2 id="home-categories" className="section-title home-section-title">Shop by category</h2>
           {categories.error ? <ErrorState message={categories.error} onRetry={categories.reload} /> : (
             <div className="catalog-grid category-grid">
+              {categories.loading && <span className="sr-only" role="status">Loading categories…</span>}
               {categories.loading
-                ? Array.from({ length: 4 }, (_, i) => <div key={i} className="category-skeleton surface motion-safe:animate-pulse" aria-hidden="true" />)
+                ? Array.from({ length: 4 }, (_, i) => <div key={i} className="category-skeleton surface skeleton" aria-hidden="true" />)
                 : categoryList.map((category) => <CategoryCard key={category._id} category={category} />)}
             </div>
           )}

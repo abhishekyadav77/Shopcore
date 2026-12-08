@@ -5,6 +5,7 @@ import useDocumentTitle from "../hooks/useDocumentTitle";
 import api from "../services/api";
 import { formatPrice } from "../utils/format";
 import ErrorState from "../components/ErrorState";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 import OrderSummary from "../components/OrderSummary";
 
 export default function Orders() {
@@ -27,7 +28,7 @@ export default function Orders() {
     }
   }
 
-  if (loading) return <p role="status">Loading orders…</p>;
+  if (loading) return <LoadingSkeleton label="Loading orders…" className="surface panel max-w-3xl mx-auto" />;
   if (error) return <ErrorState message={error} onRetry={reload} />;
   if (!id) {
     return (

@@ -10,7 +10,8 @@ const GRID = "catalog-grid";
 export default function ProductGrid({ products, loading, error, onRetry, skeletonCount = 8, emptyMessage }) {
   if (loading) {
     return (
-      <div className={GRID}>
+      <div className={GRID} role="status">
+        <span className="sr-only">Loading products…</span>
         {Array.from({ length: skeletonCount }, (_, i) => (
           <ProductCardSkeleton key={i} />
         ))}

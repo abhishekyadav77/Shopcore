@@ -4,6 +4,7 @@ import api from "../services/api";
 import useApi from "../hooks/useApi";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import ErrorState from "../components/ErrorState";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 import { formatPrice, isOutOfStock } from "../utils/format";
 import ProductPhoto from "../components/ProductPhoto";
 
@@ -16,7 +17,7 @@ function DashboardPanel({ title, to, action, resource, empty, children }) {
         <h2 className="section-title">{title}</h2>
         <Link to={to} className="text-link text-sm">{action}</Link>
       </header>
-      {resource.loading && <p role="status" className="text-sm text-gray-600">Loading…</p>}
+      {resource.loading && <LoadingSkeleton label={"Loading " + title.toLowerCase() + "…"} />}
       {resource.error && <ErrorState message={resource.error} onRetry={resource.reload} />}
       {resource.data?.length === 0 && <p className="dashboard-empty">{empty}</p>}
       {Boolean(resource.data?.length) && <ul className="dashboard-list">{children}</ul>}
@@ -29,7 +30,17 @@ export function Dashboard() {
   const { data, error, loading, reload } = useApi(() => api.get("/admin/dashboard").then((res) => res.data.data));
   const recentOrders = useApi(() => api.get("/admin/orders", { params: { limit: 4 } }).then((res) => res.data.data));
   const recentProducts = useApi(() => api.get("/products/admin/list", { params: { limit: 4 } }).then((res) => res.data.data));
-  if (loading) return <p role="status">Loading dashboard…</p>;
+  if (loading) {
+    return (
+      <div className="admin-page" role="status">
+        <span className="sr-only">Loading dashboard…</span>
+        <div className="skeleton h-10 w-40 rounded mb-5" aria-hidden="true" />
+        <div className="metric-grid" aria-hidden="true">
+          {[1, 2, 3, 4].map((card) => <div key={card} className="skeleton surface metric-card" />)}
+        </div>
+      </div>
+    );
+  }
   if (error) return <ErrorState message={error} onRetry={reload} />;
   const metrics = [
     { label: "Products", value: data.products, path: "/admin/products" },
@@ -133,7 +144,7 @@ export function AdminRecords({ section }) {
   return (
     <section className="admin-page space-y-4">
       <h1 className="page-title">{title}</h1>
-      {loading && <p role="status">Loading…</p>}
+      {loading && <LoadingSkeleton label={"Loading " + title.toLowerCase() + "…"} className="surface panel" />}
       {error && <ErrorState message={error} onRetry={reload} />}
       {action.error && <p role="alert" className="text-red-700">{action.error}</p>}
       {data?.data.length === 0 && <p className="surface state-panel">No {section} found.</p>}

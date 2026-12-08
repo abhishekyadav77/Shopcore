@@ -9,13 +9,14 @@ import ErrorState from "../components/ErrorState";
 
 function DetailsSkeleton() {
   return (
-    <div className="grid md:grid-cols-2 gap-5 lg:gap-8 motion-safe:animate-pulse" aria-hidden="true">
-      <div className="aspect-square bg-gray-200 rounded-lg" />
+    <div className="grid md:grid-cols-2 gap-5 lg:gap-8" role="status">
+      <span className="sr-only">Loading product…</span>
+      <div className="aspect-square skeleton rounded-lg" />
       <div className="flex flex-col gap-4">
-        <div className="h-4 w-1/4 bg-gray-200 rounded" />
-        <div className="h-8 w-3/4 bg-gray-200 rounded" />
-        <div className="h-6 w-1/3 bg-gray-200 rounded" />
-        <div className="h-24 w-full bg-gray-200 rounded" />
+        <div className="h-4 w-1/4 skeleton rounded" />
+        <div className="h-8 w-3/4 skeleton rounded" />
+        <div className="h-6 w-1/3 skeleton rounded" />
+        <div className="h-24 w-full skeleton rounded" />
       </div>
     </div>
   );

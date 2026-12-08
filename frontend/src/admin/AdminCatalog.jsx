@@ -3,6 +3,7 @@ import api from "../services/api";
 import useApi from "../hooks/useApi";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import ErrorState from "../components/ErrorState";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 
 const resources = {
   products: { title: "Products", list: "/products/admin/list", name: "product" },
@@ -206,7 +207,7 @@ export default function AdminCatalog({ section }) {
       </div>
       {categories.error && <ErrorState message={categories.error} onRetry={categories.reload} />}
       {item && <CatalogForm section={section} item={item} categories={categories.data ?? []} onSaved={reloadCatalog} onCancel={() => setItem(null)} />}
-      {loading && <p role="status">Loading…</p>}
+      {loading && <LoadingSkeleton label={"Loading " + title.toLowerCase() + "…"} className="surface panel" />}
       {error && <ErrorState message={error} onRetry={reload} />}
       {action.error && <p role="alert" className="text-sm text-red-700">{action.error}</p>}
       {data?.data.length === 0 && <p className="surface state-panel">No {section} found.</p>}

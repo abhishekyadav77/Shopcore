@@ -21,7 +21,7 @@ export default function ProductCard({ product }) {
             </span>
           )}
           {outOfStock && (
-            <span className="absolute bottom-2 right-2 bg-gray-900 text-white text-xs font-medium px-2 py-1 rounded">
+            <span className="absolute bottom-2 right-2 stock-badge text-xs font-medium px-2 py-1 rounded">
               Out of stock
             </span>
           )}

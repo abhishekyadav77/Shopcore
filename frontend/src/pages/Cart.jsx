@@ -10,13 +10,14 @@ import { formatPrice } from "../utils/format";
 
 function CartSkeleton() {
   return (
-    <div className="motion-safe:animate-pulse flex flex-col gap-4" aria-hidden="true">
+    <div className="max-w-5xl mx-auto flex flex-col gap-4 surface panel" role="status">
+      <span className="sr-only">Loading cart…</span>
       {[1, 2, 3].map((i) => (
         <div key={i} className="flex gap-4 py-4 border-b border-gray-200">
-          <div className="w-20 h-20 bg-gray-200 rounded-md" />
+          <div className="w-20 h-20 skeleton rounded-md" />
           <div className="flex-1 flex flex-col gap-2 justify-center">
-            <div className="h-4 w-1/2 bg-gray-200 rounded" />
-            <div className="h-4 w-1/4 bg-gray-200 rounded" />
+            <div className="h-4 w-1/2 skeleton rounded" />
+            <div className="h-4 w-1/4 skeleton rounded" />
           </div>
         </div>
       ))}

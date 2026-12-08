@@ -7,6 +7,17 @@
     <meta name="description" content="Browse books, furniture, phones, and electronics at ShopCore." />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ShopCore</title>
+    <script>
+      (() => {
+        let theme;
+        try { theme = localStorage.getItem("shopcore-theme"); } catch {}
+        if (theme !== "light" && theme !== "dark") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#151f19" : "#f8f6f1";
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

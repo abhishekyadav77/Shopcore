@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useDispatch } from "react-redux";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { logout } from "../store/authSlice";
+import ThemeToggle from "../components/ThemeToggle";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 
 const sections = [
   ["products", "Products"],
@@ -45,12 +47,15 @@ export default function AdminLayout() {
             <button type="button" onClick={handleLogout} disabled={signOut.pending} className="nav-link disabled:opacity-50">
               {signOut.pending ? "Logging out…" : "Log out"}
             </button>
+            <ThemeToggle />
           </div>
         </nav>
         {signOut.error && <p role="alert" className="mt-2 text-sm text-red-700">{signOut.error}</p>}
       </aside>
       <main id="admin-content" tabIndex={-1} className="admin-content">
-        <Outlet />
+        <Suspense fallback={<LoadingSkeleton label="Loading admin page…" className="surface panel" />}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );

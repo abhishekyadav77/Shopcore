@@ -5,6 +5,8 @@ import { logout } from "../store/authSlice";
 import SearchBar from "../components/SearchBar";
 import CartIcon from "../components/CartIcon";
 import WishlistIcon from "../components/WishlistIcon";
+import ThemeToggle from "../components/ThemeToggle";
+import SiteFooter from "../components/SiteFooter";
 
 export default function MainLayout() {
   const dispatch = useDispatch();
@@ -46,7 +48,7 @@ export default function MainLayout() {
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:top-2 focus:left-2 button">
         Skip to content
       </a>
-      <header className="site-header">
+      <header id="site-top" className="site-header">
         <div className="site-header-inner page-width">
           <Link to="/" className="site-brand"><span className="brand-mark" aria-hidden="true" />ShopCore</Link>
           <nav className="site-nav site-primary-nav" aria-label="Storefront">
@@ -54,9 +56,11 @@ export default function MainLayout() {
             <NavLink to="/products" data-section-active={inCategory || undefined} className="nav-link">Products</NavLink>
           </nav>
           <SearchBar className="site-search" />
-          <nav className="site-nav site-actions" aria-label="Shopping and account">
+          <nav className="site-nav site-actions" aria-label="Shopping">
             <WishlistIcon />
             <CartIcon />
+          </nav>
+          <div className="site-account">
             {user ? (
               <details ref={accountMenu} className="account-menu" onKeyDown={(event) => {
                 if (event.key === "Escape") {
@@ -78,7 +82,8 @@ export default function MainLayout() {
                 </div>
               </details>
             ) : <NavLink to="/login" className="nav-link login-link">Log in</NavLink>}
-          </nav>
+          </div>
+          <ThemeToggle />
         </div>
       </header>
 
@@ -86,13 +91,7 @@ export default function MainLayout() {
         <Outlet />
       </main>
 
-      <footer className="site-footer">
-        <div className="page-width site-footer-inner">
-          <Link to="/" className="site-brand">ShopCore</Link>
-          <Link to="/products" className="text-link">Browse products</Link>
-          <small>© {new Date().getFullYear()} ShopCore</small>
-        </div>
-      </footer>
+      <SiteFooter signedIn={Boolean(user)} />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import MainLayout from "./layouts/MainLayout";
 import AdminLayout from "./layouts/AdminLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
+import LoadingSkeleton from "./components/LoadingSkeleton";
 import Home from "./pages/Home";
 import Cart from "./pages/Cart";
 import Account from "./pages/Account";
@@ -57,28 +58,28 @@ function App() {
     <Routes>
       <Route element={<MainLayout />}>
         <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Suspense fallback={<p role="status">Loading login…</p>}><Login /></Suspense>} />
-        <Route path="/register" element={<Suspense fallback={<p role="status">Loading registration…</p>}><Register /></Suspense>} />
+        <Route path="/login" element={<Suspense fallback={<LoadingSkeleton label="Loading login…" className="surface panel" />}><Login /></Suspense>} />
+        <Route path="/register" element={<Suspense fallback={<LoadingSkeleton label="Loading registration…" className="surface panel" />}><Register /></Suspense>} />
         <Route path="/forgot-password" element={<Account key="forgot" mode="forgot" />} />
         <Route path="/reset-password/:token" element={<Account key="reset" mode="reset" />} />
         <Route path="/verify-email/:token" element={<Account key="verify" mode="verify" />} />
-        <Route path="/products" element={<Suspense fallback={<p role="status">Loading products…</p>}><Products /></Suspense>} />
-        <Route path="/products/:slug" element={<Suspense fallback={<p role="status">Loading product…</p>}><ProductDetails /></Suspense>} />
-        <Route path="/category/:slug" element={<Suspense fallback={<p role="status">Loading category…</p>}><CategoryPage /></Suspense>} />
+        <Route path="/products" element={<Suspense fallback={<LoadingSkeleton label="Loading products…" className="surface panel" />}><Products /></Suspense>} />
+        <Route path="/products/:slug" element={<Suspense fallback={<LoadingSkeleton label="Loading product…" className="surface panel" />}><ProductDetails /></Suspense>} />
+        <Route path="/category/:slug" element={<Suspense fallback={<LoadingSkeleton label="Loading category…" className="surface panel" />}><CategoryPage /></Suspense>} />
 
         <Route element={<ProtectedRoute />}>
           <Route path="/account" element={<Account key="account" mode="account" />} />
           <Route path="/cart" element={<Cart />} />
-          <Route path="/checkout" element={<Suspense fallback={<p role="status">Loading checkout…</p>}><Checkout /></Suspense>} />
-          <Route path="/orders" element={<Suspense fallback={<p role="status">Loading orders…</p>}><Orders /></Suspense>} />
-          <Route path="/orders/:id" element={<Suspense fallback={<p role="status">Loading orders…</p>}><Orders /></Suspense>} />
+          <Route path="/checkout" element={<Suspense fallback={<LoadingSkeleton label="Loading checkout…" className="surface panel" />}><Checkout /></Suspense>} />
+          <Route path="/orders" element={<Suspense fallback={<LoadingSkeleton label="Loading orders…" className="surface panel" />}><Orders /></Suspense>} />
+          <Route path="/orders/:id" element={<Suspense fallback={<LoadingSkeleton label="Loading orders…" className="surface panel" />}><Orders /></Suspense>} />
           <Route path="/wishlist" element={<Wishlist />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Route>
 
       <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
-        <Route path="/admin" element={<Suspense fallback={<p role="status">Loading admin…</p>}><AdminLayout /></Suspense>}>
+        <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Dashboard />} />
           <Route path="products" element={<AdminCatalog key="products" section="products" />} />
           <Route path="categories" element={<AdminCatalog key="categories" section="categories" />} />

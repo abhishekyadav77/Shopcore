@@ -10,6 +10,7 @@ import AddressSelector from "../components/AddressSelector";
 import OrderSummary from "../components/OrderSummary";
 import CouponInput from "../components/CouponInput";
 import ErrorState from "../components/ErrorState";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 import { formatPrice } from "../utils/format";
 
 export default function Checkout() {
@@ -21,7 +22,7 @@ export default function Checkout() {
   const [confirmation, setConfirmation] = useState(null);
   const [placing, setPlacing] = useState(false);
   const [orderError, setOrderError] = useState("");
-  const cart = useSelector((state) => state.cart.cart);
+  const { cart, status: cartStatus, error: cartError } = useSelector((state) => state.cart);
   const user = useSelector((state) => state.auth.user);
   const addresses = user?.addresses || [];
 
@@ -82,7 +83,10 @@ export default function Checkout() {
   }
 
   // Guards come AFTER all hooks above — hooks must run unconditionally every render.
-  if (!cart) return null; // App.jsx's fetchCart hasn't resolved yet
+  if (!cart && cartStatus === "failed") {
+    return <ErrorState message={cartError} onRetry={() => dispatch(fetchCart())} />;
+  }
+  if (!cart) return <LoadingSkeleton label="Loading checkout…" className="surface panel max-w-5xl mx-auto" />;
   if (cart.items.length === 0) {
     return <Navigate to="/cart" replace />;
   }
@@ -115,7 +119,7 @@ export default function Checkout() {
         <h2 className="section-title">Order summary</h2>
 
         {!selectedId && <p className="text-sm text-gray-500">Select or add a shipping address to see your total.</p>}
-        {selectedId && loading && <p className="text-sm text-gray-500">Calculating…</p>}
+        {selectedId && loading && <LoadingSkeleton label="Calculating order total…" />}
         {selectedId && error && <ErrorState message={error} onRetry={reload} />}
 
         {quote && (

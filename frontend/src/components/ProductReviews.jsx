@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import api from "../services/api";
 import useApi from "../hooks/useApi";
 import ErrorState from "./ErrorState";
+import LoadingSkeleton from "./LoadingSkeleton";
 
 function ReviewForm({ review, path, onSaved }) {
   const [rating, setRating] = useState(review?.rating ?? 5);
@@ -52,7 +53,7 @@ export default function ProductReviews({ productId }) {
   return (
     <section className="surface panel mt-6 space-y-5">
       <h2 className="section-title">Customer reviews</h2>
-      {loading && <p role="status">Loading reviews…</p>}
+      {loading && <LoadingSkeleton label="Loading reviews…" lines={2} />}
       {error && <ErrorState message={error} onRetry={reload} />}
       {data?.data.length === 0 && <p>No reviews yet.</p>}
       {data?.data.map((review) => (
