@@ -12,14 +12,46 @@ const resources = {
 };
 const inputClass = "field block w-full mt-1";
 
-function Field({ name, label, value, type = "text", required = false, min, step }) {
-  return <label>{label}<input className={inputClass} name={name} type={type} defaultValue={value} required={required} min={min} step={step} /></label>;
+function Field({ name, label, value, type = "text", required = false, min, max, minLength, step }) {
+  return (
+    <label>
+      {label}
+      <input className={inputClass} name={name} type={type} defaultValue={value} required={required}
+        min={min} max={max} minLength={minLength} step={step} />
+    </label>
+  );
 }
 
 function localDateTime(value) {
   if (!value) return "";
   const date = new Date(value);
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+function CouponFields({ item, editing }) {
+  const [type, setType] = useState(item.type ?? "percentage");
+  const percentage = type === "percentage";
+
+  return (
+    <>
+      {!editing && <Field name="code" label="Coupon code (at least 3 characters)" minLength={3} required />}
+      <label>
+        Discount type
+        <select className={inputClass} name="type" value={type} onChange={(event) => setType(event.target.value)}>
+          <option value="percentage">Percentage</option>
+          <option value="fixed">Fixed amount (₹)</option>
+        </select>
+      </label>
+      <Field name="value" label={percentage ? "Percentage off (up to 100%)" : "Amount off (₹)"}
+        value={item.value} type="number" step="0.01" min="0.01" max={percentage ? 100 : undefined} required />
+      <Field name="minOrderValue" label="Minimum order amount (₹, optional)" value={item.minOrderValue} type="number" step="0.01" min="0" />
+      {percentage && (
+        <Field name="maxDiscount" label="Maximum discount amount (₹, optional)" value={item.maxDiscount} type="number" step="0.01" min="0.01" />
+      )}
+      <Field name="usageLimit" label="Usage limit (optional)" value={item.usageLimit} type="number" min="1" step="1" />
+      <Field name="expiresAt" label="Expires at (local time)" value={localDateTime(item.expiresAt)} type="datetime-local" required />
+    </>
+  );
 }
 
 async function uploadImages(input) {
@@ -50,10 +82,17 @@ function CatalogForm({ section, item, categories, onCancel, onSaved }) {
     try {
       let payload;
       if (section === "coupons") {
+        const code = editing ? undefined : (field("code") ?? "").trim().toUpperCase();
+        const type = field("type");
+        const expiresAt = new Date(field("expiresAt") || "");
+        const blankLimit = editing ? null : undefined;
+        if (!editing && code.length < 3) throw new Error("Coupon code must be at least 3 characters after trimming");
+        if (Number.isNaN(expiresAt.getTime())) throw new Error("Enter a valid expiry date and time");
         payload = {
-          code: editing ? undefined : field("code"), type: field("type"), value: number("value"),
-          minOrderValue: number("minOrderValue") ?? 0, maxDiscount: number("maxDiscount"),
-          usageLimit: number("usageLimit"), expiresAt: new Date(field("expiresAt")).toISOString(),
+          code, type, value: number("value"), expiresAt: expiresAt.toISOString(),
+          minOrderValue: number("minOrderValue") ?? 0,
+          maxDiscount: (type === "percentage" ? number("maxDiscount") : undefined) ?? blankLimit,
+          usageLimit: number("usageLimit") ?? blankLimit,
         };
       } else {
         const imageInput = form.elements.namedItem("images");
@@ -81,7 +120,7 @@ function CatalogForm({ section, item, categories, onCancel, onSaved }) {
       await (editing ? api.patch(path, payload) : api.post(path, payload));
       onSaved();
     } catch (err) {
-      setAction({ pending: false, error: err.message });
+      setAction({ pending: false, error: err.validationErrors?.join(" · ") || err.message });
     }
   }
 
@@ -137,17 +176,7 @@ function CatalogForm({ section, item, categories, onCancel, onSaved }) {
             </select>
           </label>
         )}
-        {section === "coupons" && (
-          <>
-            {!editing && <Field name="code" label="Code" required />}
-            <label>Discount type<select className={inputClass} name="type" defaultValue={item.type ?? "percentage"}><option value="percentage">Percentage</option><option value="fixed">Fixed</option></select></label>
-            <Field name="value" label="Discount value" value={item.value} type="number" step="0.01" min="0.01" required />
-            <Field name="minOrderValue" label="Minimum order value" value={item.minOrderValue} type="number" step="0.01" min="0" />
-            <Field name="maxDiscount" label="Maximum percentage discount" value={item.maxDiscount} type="number" step="0.01" min="0.01" />
-            <Field name="usageLimit" label="Usage limit" value={item.usageLimit} type="number" min="1" />
-            <Field name="expiresAt" label="Expires at" value={localDateTime(item.expiresAt)} type="datetime-local" required />
-          </>
-        )}
+        {section === "coupons" && <CouponFields item={item} editing={editing} />}
       </fieldset>
       <div className="flex flex-wrap gap-2">
         <button className="button button-primary" disabled={action.pending}>{action.pending ? "Saving…" : "Save"}</button>

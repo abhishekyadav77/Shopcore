@@ -8,8 +8,13 @@ const api = axios.create({
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    const message = error.response?.data?.message || "Something went wrong. Please try again.";
-    return Promise.reject(new Error(message));
+    const response = error.response;
+    const { message, errors } = response?.data || {};
+    const requestError = new Error(message || "Something went wrong. Please try again.");
+    if (response?.status === 400 && message === "Validation failed" && Array.isArray(errors)) {
+      requestError.validationErrors = errors.filter((detail) => typeof detail === "string" && detail.trim());
+    }
+    return Promise.reject(requestError);
   }
 );
 
