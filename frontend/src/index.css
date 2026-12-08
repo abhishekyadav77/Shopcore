@@ -249,8 +249,22 @@
     position: relative;
   }
 
+  .account-trigger {
+    max-inline-size: min(100%, 12rem);
+  }
+
   .account-trigger::-webkit-details-marker {
     display: none;
+  }
+
+  .account-name {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .account-chevron {
+    flex: none;
   }
 
   .account-links {
@@ -1307,6 +1321,7 @@
     .site-account {
       order: 1;
       margin-left: auto;
+      max-inline-size: min(12rem, calc(100% - 12.5rem));
     }
 
     .site-header-inner > .theme-toggle {

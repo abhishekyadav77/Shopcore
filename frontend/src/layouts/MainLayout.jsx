@@ -17,6 +17,7 @@ export default function MainLayout() {
   const inAccount = useMatch("/account");
   const inOrders = useMatch("/orders/*");
   const { user } = useSelector((state) => state.auth);
+  const accountName = user?.name?.trim() || "Account";
   const [signOut, setSignOut] = useState({ pending: false, error: "" });
   const accountMenu = useRef(null);
 
@@ -71,7 +72,8 @@ export default function MainLayout() {
                 }
               }}>
                 <summary className="nav-link account-trigger" data-section-active={Boolean(inAccount || inOrders) || undefined}>
-                  Account <span aria-hidden="true">⌄</span>
+                  <span className="account-name" title={accountName}>{accountName}</span>
+                  <span className="account-chevron" aria-hidden="true">⌄</span>
                 </summary>
                 <div className="account-links surface">
                   <NavLink to="/account" className="nav-link" onClick={closeMenu}>Your account</NavLink>
