@@ -15,6 +15,7 @@ import { fetchCart, resetCart } from "./store/cartSlice";
 import { fetchWishlist, resetWishlist } from "./store/wishlistSlice";
 
 const Login = lazy(() => import("./pages/Login"));
+const About = lazy(() => import("./pages/About"));
 const Register = lazy(() => import("./pages/Register"));
 const Orders = lazy(() => import("./pages/Orders"));
 const Checkout = lazy(() => import("./pages/Checkout"));
@@ -58,6 +59,7 @@ function App() {
     <Routes>
       <Route element={<MainLayout />}>
         <Route path="/" element={<Home />} />
+        <Route path="/about" element={<Suspense fallback={<LoadingSkeleton label="Loading about page…" className="surface panel" />}><About /></Suspense>} />
         <Route path="/login" element={<Suspense fallback={<LoadingSkeleton label="Loading login…" className="surface panel" />}><Login /></Suspense>} />
         <Route path="/register" element={<Suspense fallback={<LoadingSkeleton label="Loading registration…" className="surface panel" />}><Register /></Suspense>} />
         <Route path="/forgot-password" element={<Account key="forgot" mode="forgot" />} />

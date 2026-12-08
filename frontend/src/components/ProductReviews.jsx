@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import api from "../services/api";
 import useApi from "../hooks/useApi";
@@ -45,6 +45,7 @@ function ReviewForm({ review, path, onSaved }) {
 }
 
 export default function ProductReviews({ productId }) {
+  const { pathname, search } = useLocation();
   const path = "/reviews/" + productId;
   const userId = useSelector((state) => state.auth.user?.id);
   const [page, setPage] = useState(1);
@@ -70,7 +71,7 @@ export default function ProductReviews({ productId }) {
       {userId ? (
         mine.error ? <ErrorState message={mine.error} onRetry={mine.reload} /> : !mine.loading &&
           <ReviewForm review={mine.data} path={path + "/me"} onSaved={() => { reload(); mine.reload(); }} />
-      ) : <Link to="/login" className="text-link">Log in to review this product</Link>}
+      ) : <Link to="/login" state={{ from: pathname + search }} className="text-link">Log in to review this product</Link>}
     </section>
   );
 }

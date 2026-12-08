@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-export default function SiteFooter({ signedIn }) {
+export default function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="page-width">
@@ -22,7 +22,7 @@ export default function SiteFooter({ signedIn }) {
             <ul>
               <li><Link to="/account">Your account</Link></li>
               <li><Link to="/orders">Order history</Link></li>
-              {!signedIn && <li><Link to="/register">Create an account</Link></li>}
+              <li><Link to="/about">About the author</Link></li>
             </ul>
           </nav>
         </div>

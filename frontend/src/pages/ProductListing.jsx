@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import useApi from "../hooks/useApi";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import { productService } from "../services/productService";
@@ -7,6 +7,7 @@ import ProductGrid from "../components/ProductGrid";
 import Pagination from "../components/Pagination";
 import CategoryChips from "../components/CategoryChips";
 import EmptyState from "../components/EmptyState";
+import ErrorState from "../components/ErrorState";
 import SortDropdown from "../components/SortDropdown";
 import FilterSidebar from "../components/FilterSidebar";
 
@@ -18,7 +19,8 @@ const FILTER_KEYS = ["search", "sort", "brand", "minPrice", "maxPrice", "minRati
 // and shared links all reproduce the exact same results.
 export default function ProductListing({ categorySlug }) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const page = Math.max(parseInt(searchParams.get("page"), 10) || 1, 1);
+  const requestedPage = parseInt(searchParams.get("page"), 10);
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
   const filters = Object.fromEntries(FILTER_KEYS.map((k) => [k, searchParams.get(k) || undefined]));
 
   const categories = useApi(() => categoryService.list({ limit: 50 }), []);
@@ -57,17 +59,29 @@ export default function ProductListing({ categorySlug }) {
   };
 
   if (categorySlug && category.error) {
-    return <EmptyState title="Category not found" message="It may have been removed or is no longer available." />;
+    if (/not found/i.test(category.error)) {
+      return (
+        <EmptyState title="Category not found" message="It may have been removed or is no longer available."
+          action={<Link to="/products" className="button button-primary">Browse all products</Link>} />
+      );
+    }
+    return <ErrorState message={category.error} onRetry={category.reload} />;
   }
 
   const meta = products.data?.meta;
+  if (meta && page > Math.max(1, meta.totalPages)) {
+    const next = new URLSearchParams(searchParams);
+    if (meta.totalPages > 1) next.set("page", meta.totalPages);
+    else next.delete("page");
+    return <Navigate to={{ search: next.toString() }} replace />;
+  }
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        {categorySlug && <Link to="/products" className="text-link mb-2 inline-block text-sm">All products</Link>}
+      <header className="catalog-heading surface panel">
         <h1 className="page-title break-words">{title || "Products"}</h1>
-      </div>
+        {category.data?.data?.description && <p className="catalog-description">{category.data.data.description}</p>}
+      </header>
 
       <CategoryChips categories={categories.data?.data} />
 
@@ -81,7 +95,7 @@ export default function ProductListing({ categorySlug }) {
 
         <div className="flex flex-col gap-4 min-w-0">
           <div className="surface catalog-toolbar">
-            <span className="text-sm text-gray-700">
+            <span className="text-sm text-gray-700" role="status">
               {meta && !products.loading ? meta.total + (meta.total === 1 ? " product" : " products") : "Products"}
             </span>
             <SortDropdown value={filters.sort} onChange={(sort) => patchParams({ sort })} />

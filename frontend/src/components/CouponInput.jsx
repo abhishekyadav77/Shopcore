@@ -13,39 +13,40 @@ export default function CouponInput({ appliedCode, couponError, loading, onApply
         <span className="text-green-800">
           Coupon <strong>{appliedCode}</strong> applied
         </span>
-        <button type="button" onClick={onRemove} aria-label="Remove coupon" className="text-green-800 underline">
+        <button type="button" onClick={onRemove} disabled={loading} aria-label="Remove coupon" className="text-green-800 underline disabled:opacity-50">
           Remove
         </button>
       </div>
     );
   }
 
-  const handleApply = () => {
-    if (text.trim()) onApply(text.trim());
+  const handleApply = (event) => {
+    event.preventDefault();
+    if (!loading && text.trim()) onApply(text.trim());
   };
 
   return (
-    <div className="flex flex-col gap-1">
+    <form onSubmit={handleApply} className="flex flex-col gap-1">
       <div className="flex gap-2">
         <input
           type="text"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleApply()}
           aria-label="Coupon code"
+          aria-describedby={couponError ? "coupon-error" : undefined}
           placeholder="Coupon code"
-          className="field flex-1 uppercase placeholder:normal-case"
+          disabled={loading}
+          className="field flex-1 uppercase placeholder:normal-case disabled:opacity-60"
         />
         <button
-          type="button"
-          onClick={handleApply}
+          type="submit"
           disabled={loading || !text.trim()}
           className="button"
         >
-          {loading ? "Checking…" : "Apply"}
+          Apply
         </button>
       </div>
-      {couponError && <p className="text-xs text-red-600">{couponError}</p>}
-    </div>
+      {couponError && <p id="coupon-error" role="alert" className="text-xs text-red-600">{couponError}</p>}
+    </form>
   );
 }

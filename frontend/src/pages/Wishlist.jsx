@@ -22,18 +22,18 @@ function WishlistSkeleton() {
 function WishlistCard({ item }) {
   const dispatch = useDispatch();
   const pending = useSelector((state) => state.wishlist.pendingProductIds.includes(item._id));
-  const [moveError, setMoveError] = useState(null);
+  const [actionError, setActionError] = useState(null);
 
   const image = item.images?.[0]?.url;
   const needsVariant = item.variants?.length > 0;
   const outOfStock = !item.isActive || isOutOfStock(item);
 
-  const handleMoveToCart = async () => {
-    setMoveError(null);
+  const runAction = async (action) => {
+    setActionError(null);
     try {
-      await dispatch(moveToCart({ productId: item._id })).unwrap();
+      await dispatch(action).unwrap();
     } catch (err) {
-      setMoveError(err);
+      setActionError(err);
     }
   };
 
@@ -54,22 +54,24 @@ function WishlistCard({ item }) {
         </Link>
         <PriceTag price={item.price} discountPrice={item.discountPrice} />
 
-        {moveError && <p className="text-xs text-red-600">{moveError}</p>}
+        {actionError && <p role="alert" className="text-xs text-red-600">{actionError}</p>}
 
         <div className="mt-auto flex flex-col gap-2">
-          {item.isActive && (
+          {item.isActive && needsVariant && !outOfStock ? (
+            <Link to={`/products/${item.slug}`} className="button button-primary">Select options</Link>
+          ) : item.isActive && (
             <button
               type="button"
-              onClick={handleMoveToCart}
-              disabled={pending || outOfStock || needsVariant}
+              onClick={() => runAction(moveToCart({ productId: item._id }))}
+              disabled={pending || outOfStock}
               className="button button-primary"
             >
-              {outOfStock ? "Out of stock" : needsVariant ? "Select options to add" : pending ? "Moving…" : "Move to cart"}
+              {outOfStock ? "Out of stock" : pending ? "Moving…" : "Move to cart"}
             </button>
           )}
           <button
             type="button"
-            onClick={() => dispatch(removeFromWishlist(item._id))}
+            onClick={() => runAction(removeFromWishlist(item._id))}
             disabled={pending}
             className="text-link danger-link text-xs disabled:opacity-50"
           >

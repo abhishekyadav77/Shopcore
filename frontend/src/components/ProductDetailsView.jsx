@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import ImageGallery from "./ImageGallery";
 import PriceTag from "./PriceTag";
@@ -27,6 +27,7 @@ function availability(product, variant) {
 export default function ProductDetailsView({ product }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
   const user = useSelector((state) => state.auth.user);
 
   const [variantId, setVariantId] = useState(null);
@@ -44,6 +45,7 @@ export default function ProductDetailsView({ product }) {
     setVariantId(id);
     setQuantity(1); // a new variant has its own stock — don't carry over a quantity that might now exceed it
     setAddState("idle");
+    setAddError(null);
   };
 
   const needsVariantChoice = hasVariants && !variant;
@@ -51,7 +53,7 @@ export default function ProductDetailsView({ product }) {
 
   const handleAddToCart = async () => {
     if (!user) {
-      navigate("/login");
+      navigate("/login", { state: { from: pathname + search } });
       return;
     }
     setAddState("adding");
@@ -98,35 +100,29 @@ export default function ProductDetailsView({ product }) {
           <PriceTag price={shownOriginal} discountPrice={product.discountPrice != null ? shownPrice : undefined} size="lg" />
 
           {variants.length > 0 && (
-            <div>
-              <h2 className="text-sm font-medium text-gray-900 mb-2">
+            <fieldset disabled={addState === "adding"}>
+              <legend className="text-sm font-medium text-gray-900 mb-2">
                 {typeCount === 1 ? `Select ${variants[0].type}` : "Select an option"}
-              </h2>
-              <div className="flex flex-wrap gap-2" role="radiogroup">
+              </legend>
+              <div className="flex flex-wrap gap-2">
                 {variants.map((v) => {
-                  const selected = v._id === variantId;
                   const soldOut = v.stock <= 0;
                   return (
-                    <button
-                      key={v._id}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      disabled={soldOut}
-                      onClick={() => selectVariant(v._id)}
-                      className={`px-3 py-1.5 text-sm rounded-md border ${
-                        selected ? "bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]" : "border-gray-300 text-gray-800"
-                      } ${soldOut ? "opacity-40 line-through cursor-not-allowed" : "hover:border-gray-500"}`}
-                    >
-                      {typeCount > 1 ? `${v.type}: ${v.value}` : v.value}
-                    </button>
+                    <label key={v._id} className="product-option">
+                      <input type="radio" name="product-option" className="sr-only" checked={v._id === variantId}
+                        disabled={soldOut} onChange={() => selectVariant(v._id)} />
+                      <span className="button">
+                        {typeCount > 1 ? `${v.type}: ${v.value}` : v.value}
+                        {soldOut && <span className="sr-only"> (out of stock)</span>}
+                      </span>
+                    </label>
                   );
                 })}
               </div>
-            </div>
+            </fieldset>
           )}
 
-          <p className={`text-sm font-medium ${stockInfo.tone}`}>{stockInfo.text}</p>
+          <p role="status" className={`text-sm font-medium ${stockInfo.tone}`}>{stockInfo.text}</p>
 
           <div className="flex flex-col gap-3">
             {!needsVariantChoice && stock > 0 && (
@@ -146,11 +142,11 @@ export default function ProductDetailsView({ product }) {
             </div>
 
             {addState === "added" && (
-              <p className="text-sm text-green-700">
+              <p role="status" className="text-sm text-green-700">
                 Added to cart. <Link to="/cart" className="text-link">View cart</Link>
               </p>
             )}
-            {addState === "error" && <p className="text-sm text-red-600">{addError}</p>}
+            {addState === "error" && <p role="alert" className="text-sm text-red-600">{addError}</p>}
           </div>
 
           <section>

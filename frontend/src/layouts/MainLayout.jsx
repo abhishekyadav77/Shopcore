@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useMatch, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../store/authSlice";
 import SearchBar from "../components/SearchBar";
@@ -11,6 +11,8 @@ import SiteFooter from "../components/SiteFooter";
 export default function MainLayout() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
+  const searchText = pathname === "/products" ? new URLSearchParams(search).get("search") ?? "" : "";
   const inCategory = Boolean(useMatch("/category/:slug"));
   const inAccount = useMatch("/account");
   const inOrders = useMatch("/orders/*");
@@ -55,7 +57,7 @@ export default function MainLayout() {
             <NavLink to="/" end className="nav-link">Home</NavLink>
             <NavLink to="/products" data-section-active={inCategory || undefined} className="nav-link">Products</NavLink>
           </nav>
-          <SearchBar className="site-search" />
+          <SearchBar key={pathname + search} initialQuery={searchText} className="site-search" />
           <nav className="site-nav site-actions" aria-label="Shopping">
             <WishlistIcon />
             <CartIcon />
@@ -91,7 +93,7 @@ export default function MainLayout() {
         <Outlet />
       </main>
 
-      <SiteFooter signedIn={Boolean(user)} />
+      <SiteFooter />
     </div>
   );
 }

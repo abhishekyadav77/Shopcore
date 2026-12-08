@@ -39,44 +39,52 @@ export default function Checkout() {
   // Only refetches when `appliedCoupon` actually changes — i.e. on Apply/
   // Remove, not on every keystroke in the input (see CouponInput's comment).
   const [appliedCoupon, setAppliedCoupon] = useState("");
+  const unavailableCount = cart?.items.filter((item) => !item.isAvailable).length ?? 0;
+  const canQuote = Boolean(selectedId && cart?.items.length && unavailableCount === 0);
+  const quoteAddress = JSON.stringify(addresses.find((address) => address._id === selectedId));
+  const quoteItems = JSON.stringify(cart?.items.map(({ _id, quantity, unitPrice }) => [_id, quantity, unitPrice]));
 
   const { data, error, loading, reload } = useApi(
-    () => (selectedId ? checkoutService.getQuote(selectedId, appliedCoupon || undefined) : Promise.resolve(null)),
-    [selectedId, appliedCoupon]
+    () => (canQuote ? checkoutService.getQuote(selectedId, appliedCoupon || undefined) : Promise.resolve(null)),
+    [canQuote ? 1 : 0, selectedId, appliedCoupon, quoteAddress ?? "", quoteItems ?? ""]
   );
   const quote = data?.data;
 
   async function placeOrder() {
-    if (!quote || placing) return;
-    const totalPaise = Math.round(quote.total * 100);
-    const key = JSON.stringify([method, selectedId, quote.couponCode, totalPaise, quote.items]);
-    if (attempt.current?.key !== key) {
-      attempt.current = { key, requestId: crypto.randomUUID() };
-    }
+    if ((!quote && !confirmation) || placing) return;
     setPlacing(true);
     setOrderError("");
+    let payment = confirmation;
     try {
-      const input = {
-        addressId: selectedId,
-        couponCode: quote.couponCode || undefined,
-        totalPaise,
-        requestId: attempt.current.requestId,
-      };
       let order;
-      if (method === "razorpay") {
-        const payment = confirmation ?? await openRazorpay(await checkoutService.startPayment(input));
-        if (!payment) return;
-        setConfirmation(payment);
-        attempt.current.payment = payment;
+      if (payment) {
         order = await checkoutService.verifyPayment(payment);
       } else {
-        order = await checkoutService.placeOrder(input);
+        const totalPaise = Math.round(quote.total * 100);
+        const key = JSON.stringify([method, selectedId, quote.shippingAddress, quote.couponCode, totalPaise, quote.items]);
+        if (attempt.current?.key !== key) {
+          attempt.current = { key, requestId: crypto.randomUUID() };
+        }
+        const input = {
+          addressId: selectedId,
+          couponCode: quote.couponCode || undefined,
+          totalPaise,
+          requestId: attempt.current.requestId,
+        };
+        if (method === "razorpay") {
+          payment = await openRazorpay(await checkoutService.startPayment(input));
+          if (!payment) return;
+          setConfirmation(payment);
+          order = await checkoutService.verifyPayment(payment);
+        } else {
+          order = await checkoutService.placeOrder(input);
+        }
       }
       navigate("/orders/" + order._id, { replace: true });
       dispatch(fetchCart());
     } catch (err) {
       setOrderError(err.message);
-      if (!attempt.current?.payment) reload();
+      if (!payment) reload();
     } finally {
       setPlacing(false);
     }
@@ -87,11 +95,10 @@ export default function Checkout() {
     return <ErrorState message={cartError} onRetry={() => dispatch(fetchCart())} />;
   }
   if (!cart) return <LoadingSkeleton label="Loading checkout…" className="surface panel max-w-5xl mx-auto" />;
-  if (cart.items.length === 0) {
+  if (cart.items.length === 0 && !confirmation) {
     return <Navigate to="/cart" replace />;
   }
-  const unavailableCount = cart.items.filter((i) => !i.isAvailable).length;
-  if (unavailableCount > 0) {
+  if (unavailableCount > 0 && !confirmation) {
     return (
       <div className="surface state-panel max-w-xl mx-auto">
         <h1 className="section-title mb-2">Your cart needs attention</h1>
@@ -122,10 +129,10 @@ export default function Checkout() {
         {selectedId && loading && <LoadingSkeleton label="Calculating order total…" />}
         {selectedId && error && <ErrorState message={error} onRetry={reload} />}
 
-        {quote && (
+        {selectedId && (
           <CouponInput
-            appliedCode={quote.couponCode}
-            couponError={quote.couponError}
+            appliedCode={quote?.couponCode}
+            couponError={quote?.couponError}
             loading={loading || placing || Boolean(confirmation)}
             onApply={setAppliedCoupon}
             onRemove={() => setAppliedCoupon("")}
@@ -144,7 +151,7 @@ export default function Checkout() {
         <button
           type="button"
           onClick={placeOrder}
-          disabled={!quote || loading || placing}
+          disabled={placing || (!confirmation && (!quote || loading))}
           className="button button-primary w-full"
         >
           {placing ? "Processing…" : confirmation ? "Retry payment confirmation" : quote ? (method === "cod" ? "Place order · " : "Pay ") + formatPrice(quote.total) : "Place order"}

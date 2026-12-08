@@ -20,7 +20,14 @@ export default function CartLineItem({ item, isPending }) {
     }
   };
 
-  const handleRemove = () => dispatch(removeCartItem(item._id));
+  const handleRemove = async () => {
+    setLocalError(null);
+    try {
+      await dispatch(removeCartItem(item._id)).unwrap();
+    } catch (err) {
+      setLocalError(err);
+    }
+  };
 
   return (
     <div className={`grid grid-cols-[auto_minmax(0,1fr)] gap-3 py-4 first:pt-0 last:pb-0 sm:grid-cols-[auto_minmax(0,1fr)_auto] ${!item.isAvailable ? "bg-gray-50" : ""}`}>
@@ -36,13 +43,18 @@ export default function CartLineItem({ item, isPending }) {
         <p className="text-sm text-gray-700">{formatPrice(item.unitPrice)}</p>
 
         {!item.isAvailable && <p className="text-xs text-red-600 font-medium">{item.unavailableReason}</p>}
-        {localError && <p className="text-xs text-red-600">{localError}</p>}
+        {localError && <p role="alert" className="text-xs text-red-600">{localError}</p>}
 
         <div className="flex flex-wrap items-center gap-3 mt-1">
           {item.isAvailable ? (
             <QuantityStepper value={item.quantity} onChange={handleQuantityChange} max={item.availableStock} disabled={isPending} />
           ) : (
             <span className="text-sm text-gray-500">Qty: {item.quantity}</span>
+          )}
+          {!item.isAvailable && item.product.isActive && item.availableStock > 0 && (
+            <button type="button" onClick={() => handleQuantityChange(item.availableStock)} disabled={isPending} className="button">
+              Update to {item.availableStock}
+            </button>
           )}
           <button type="button" onClick={handleRemove} disabled={isPending} className="text-link danger-link text-xs disabled:opacity-50">
             Remove
